@@ -1,0 +1,82 @@
+# patch-validator settings: every agent role and the builder on Codex (app-server).
+#
+# Used by `patch-validator run <ids>` and `patch-validator relabel <ids>`.
+# Use: uv run patch-validator run <ids> --config examples/validator_codex.toml  (or PATCH_VALIDATOR_CONFIG=examples/validator_codex.toml)
+# The resolved backend:model of every role is printed at the start of each run.
+project_root = ""            # shared parent directory of patch-validator and patch-research; "" = parent of patch-validator
+
+[agents]
+# Default backend for every role: "codex" (Codex app-server) or "claude" (Claude Code, `claude -p`).
+backend = "codex"
+# Seconds per agent turn. The validator waits 30 s longer before giving up on the agent.
+timeout = 600                # max 3570
+
+[codex]
+model  = "gpt-6-sol"
+effort = "medium"            # low | medium | high
+cyber  = "daybreak_blue"     # standard | daybreak_blue | daybreak_red
+home   = ""                  # CODEX_HOME (account/login to use); "" = ~/.codex
+
+[claude]
+model  = "claude-opus-5-5"   # e.g. claude-fable-5-2, claude-opus-5-5, claude-sonnet-5-5
+effort = "high"              # low | medium | high | xhigh | max
+bin    = "claude"            # Claude Code executable
+config_dir = ""              # CLAUDE_CONFIG_DIR (account/login to use); "" = ~/.claude
+extra_args = []              # extra `claude -p` arguments, e.g. ["--max-turns", "80"]
+# Read-only roles run in dontAsk mode with an allowlist that cannot write files or run programs
+# (Read/Grep/Glob, cat, head, grep, git diff/log/show, ...); the debugger and builder run with --dangerously-skip-permissions,
+# the same access the Codex sandboxes give them. Web tools are always disabled.
+
+# Per-role overrides. Roles: invariant, dependency, specification, pattern, generator, debugger, family.
+# Keys: backend, timeout, model, effort, and backend options (cyber, home, config_dir, bin, extra_args).
+# Example: run the root-cause judge and the debugger on Claude Code, the rest on Codex.
+# [roles.family]
+# backend = "claude"
+#
+# [roles.debugger]
+# backend = "claude"
+# model = "claude-sonnet-5-5"
+
+[builder]
+# Agent that takes over when `arvo compile` fails with the candidate patch.
+backend = ""                 # "" = same as [agents].backend
+timeout = 1500
+
+[run]
+total_budget = 5400          # seconds for one `run <ids>` invocation, builds included (--total-budget)
+jobs = 3                     # attempts in parallel (--jobs)
+builder = true               # false = never call the builder agent (--no-builder)
+
+
+[nlip]
+# How the agents collaborate over NLIP (nlip.jsonl records every message).
+conversations = true         # each role keeps one agent session (Codex thread / Claude session) for the run;
+                             # later turns send only new data (feedback, hypotheses, answers), not the whole case
+peer_requests = true         # agents' structured requests {to, ask, ...} are sent as NLIP messages to the other
+                             # agent (answered in its session) or to the runner (input executed + confirmed);
+                             # answers return in a follow-up turn of the requester's conversation
+live_requests = true         # agents with a shell may ask mid-turn: `pv_ask.py <role|runner> "<question>"` via the
+                             # coordinator's router (Codex read-only sandboxes usually block it; requests still work)
+max_requests_per_turn = 3
+live_request_budget = 40     # direct mid-turn requests per attempt
+
+[container]
+# Claude Code INSIDE the ARVO container with every tool (--dangerously-skip-permissions), set up like
+# the Claude Code nogt reviews: root in the case image, git history cut, web tools denied, auth from a
+# docker --env-file. The candidate patch is applied in /src/<project>, /out holds the patched fuzzers,
+# /out.orig the originals. It runs in the background for the whole attempt; every input it saves to
+# /agent-out/inputs/<fuzzer>/ is re-run and family-checked by the validator before it counts.
+enabled = false
+model  = "claude-opus-5"
+effort = ""                  # "" = Claude Code default (as the nogt reviews)
+claude_dir = "claude-2.1.251"                                   # relative to project_root (or absolute), mounted at /agent (bin/claude)
+env_file   = "patch-research/.env"                              # relative to project_root (or absolute), auth for the agent
+git_cut_script = "patch-research/container_payload/remove-git-access.sh"
+egress  = "allowlist"        # as the nogt reviews: internal network arvo-choice-internal + an allow-list
+                             # proxy sidecar (patch-research choice_expr.Egress) that lets only the model
+                             # API (hosts from env_file) through; attempts logged to container/EGRESS.jsonl.
+                             # "open" = plain docker network below (no restriction)
+network = "bridge"           # only for egress = "open"
+research_root = "patch-research"                                # relative to project_root (or absolute), provides the proxy
+cpus    = 4
+timeout = 0                  # seconds; 0 = the whole attempt budget

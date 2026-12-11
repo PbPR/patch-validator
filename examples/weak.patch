@@ -1,0 +1,10 @@
+diff --git a/parser.c b/parser.c
+--- a/parser.c
++++ b/parser.c
+@@ -9,5 +9,6 @@ int main(int argc, char **argv) {
+     size_t size = fread(data, 1, sizeof(data), file);
+     fclose(file);
+     if (size < 8 || data[1] != '!') return 0;
++    if (data[0] == 'A') return 0;
+     char *buffer = malloc(4);
+     if (!buffer) return 2;

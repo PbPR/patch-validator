@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1610" role="img" aria-labelledby="title desc">
+<title id="title">Patch Validator system overview</title>
+<desc id="desc">Input and preparation flow into the Coordinator and NLIP Router. An NLIP analysis loop and a parallel ARVO container search feed independently verified inputs to the Runner. Related crashes or the time deadline stop the run and produce reports.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#777b87" stroke-width="1.8"/></marker></defs>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#25272b}.label{font-size:18px;font-weight:700;fill:#2455db}.head{font-size:24px;font-weight:700}.trihead{font-size:18px;font-weight:700}.body{font-size:17px;fill:#666a75}.small{font-size:16px;fill:#666a75}.card{fill:#fff;stroke:#d9dce2;stroke-width:1.6}.group{fill:#f8f9fb;stroke:#d9dce2;stroke-width:1.6}.arrow{stroke:#777b87;stroke-width:2.2;marker-end:url(#arrow)}.loop{font-size:17px;font-weight:700;fill:#2455db}</style>
+<rect x="24" y="24" width="1152" height="130" rx="14" class="card"/>
+<text x="48" y="62" class="label">INPUT</text>
+<text x="48" y="100" class="head">ARVO case ID or case.json</text>
+<text x="48" y="131" class="body">Original PoC · candidate patch · target fuzzer · container image</text>
+<line x1="600" y1="168" x2="600" y2="190" class="arrow"/>
+<rect x="24" y="206" width="560" height="108" rx="14" class="card"/>
+<text x="48" y="247" class="head">ARVO adapter</text>
+<text x="48" y="278" class="body">Prepare case, apply patch, build target</text>
+<rect x="600" y="206" width="576" height="108" rx="14" class="card"/>
+<text x="624" y="247" class="head">⑨ Builder agent</text>
+<text x="624" y="278" class="body">Repair environment if default ARVO build fails</text>
+<line x1="600" y1="330" x2="600" y2="352" class="arrow"/>
+<rect x="24" y="368" width="1152" height="142" rx="14" class="card"/>
+<text x="48" y="407" class="label">CONTROL</text>
+<text x="48" y="447" class="head">Coordinator + NLIP Router</text>
+<text x="48" y="479" class="body">Manage rounds and time budget; route role conversations and peer requests.</text>
+<text x="48" y="501" class="small">Replay the original PoC on the unpatched target as the comparison baseline.</text>
+<line x1="600" y1="526" x2="600" y2="548" class="arrow"/>
+<rect x="24" y="566" width="560" height="630" rx="14" class="group"/>
+<text x="44" y="601" class="label">NLIP ANALYSIS LOOP</text>
+<rect x="44" y="620" width="520" height="88" rx="14" class="card"/>
+<text x="64" y="655" class="head">① Invariant</text>
+<text x="64" y="682" class="body">Derive the patch’s required safety conditions</text>
+<rect x="44" y="723" width="164" height="160" rx="14" class="card"/>
+<text x="60" y="758" class="trihead">② Dependency</text>
+<text x="60" y="800" class="small">Trace data flow</text>
+<text x="60" y="824" class="small">and unfixed paths</text>
+<rect x="216" y="723" width="164" height="160" rx="14" class="card"/>
+<text x="232" y="758" class="trihead">③ Specification</text>
+<text x="232" y="800" class="small">Input grammar</text>
+<text x="232" y="824" class="small">and boundaries</text>
+<rect x="388" y="723" width="176" height="160" rx="14" class="card"/>
+<text x="404" y="758" class="trihead">④ Pattern</text>
+<text x="404" y="800" class="small">Defect patterns</text>
+<text x="404" y="824" class="small">and residual paths</text>
+<rect x="44" y="898" width="520" height="88" rx="14" class="card"/>
+<text x="64" y="934" class="head">⑤ Generator</text>
+<text x="64" y="961" class="body">Turn hypotheses into actual input bytes</text>
+<rect x="44" y="1002" width="520" height="90" rx="14" class="card"/>
+<text x="64" y="1037" class="head">⑥ Debugger</text>
+<text x="64" y="1064" class="body">Investigate failed inputs and propose next steps</text>
+<text x="52" y="1135" class="loop">↻ Runner feedback + Debugger hypotheses</text>
+<text x="76" y="1161" class="loop">feed the next round</text>
+<rect x="600" y="566" width="576" height="630" rx="14" class="group"/>
+<text x="620" y="601" class="label">PARALLEL ARVO EXPLORATION</text>
+<rect x="620" y="679" width="536" height="140" rx="14" class="card"/>
+<text x="640" y="718" class="head">⑧ Container agent</text>
+<text x="640" y="750" class="body">Analyze, build, and fuzz inside the ARVO</text>
+<text x="640" y="776" class="body">container</text>
+<rect x="620" y="835" width="536" height="140" rx="14" class="card"/>
+<text x="640" y="875" class="head">Input watcher</text>
+<text x="640" y="907" class="body">Collect newly saved crash candidate files</text>
+<text x="628" y="1033" class="body">All candidate files enter the same Runner</text>
+<text x="628" y="1061" class="body">verification path</text>
+<line x1="600" y1="1211" x2="600" y2="1233" class="arrow"/>
+<rect x="24" y="1249" width="1152" height="145" rx="14" class="card"/>
+<text x="48" y="1288" class="label">EXECUTION AND CLASSIFICATION</text>
+<text x="48" y="1328" class="head">Runner → sanitizer → independent rerun → defect-family classification</text>
+<text x="48" y="1358" class="body">Reproduce crashes on the patched fuzzer. ⑦ Family agent compares root causes</text>
+<text x="48" y="1381" class="small">when the heuristic marks a confirmed crash unrelated. Other results feed the loop.</text>
+<line x1="600" y1="1410" x2="600" y2="1432" class="arrow"/>
+<rect x="24" y="1448" width="1152" height="138" rx="14" class="card"/>
+<text x="48" y="1486" class="label">STOP AND RESULTS</text>
+<text x="48" y="1525" class="head">Stop active agents and container on a related confirmed failure</text>
+<text x="48" y="1555" class="small">The time deadline also stops child processes. Save report.json · nlip.jsonl · inputs/ · executions/</text>
+</svg>

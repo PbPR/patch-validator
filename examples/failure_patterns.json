@@ -1,0 +1,1 @@
+[{"name":"PoC-specific guard","description":"Patch rejects one input prefix while leaving the same unsafe copy reachable through other prefixes."}]

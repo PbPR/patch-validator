@@ -1,0 +1,17 @@
+{
+  "source_dir": "target",
+  "patch": "weak.patch",
+  "poc": "poc.txt",
+  "source_files": ["parser.c"],
+  "specification_files": ["SPEC.md"],
+  "failure_db": "failure_patterns.json",
+  "build": ["clang", "-O1", "-g", "-no-pie", "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "parser.c", "-o", "parser"],
+  "run": ["./parser", "{input}"],
+  "rounds": 2,
+  "agents": {
+    "dependency": {"command": ["python", "examples/demo_agent.py"]},
+    "specification": {"command": ["python", "examples/demo_agent.py"]},
+    "pattern": {"command": ["python", "examples/demo_agent.py"]},
+    "generator": {"command": ["python", "examples/demo_agent.py"]}
+  }
+}

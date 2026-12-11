@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "patch-validator"
+version = "0.1.0"
+description = "NLIP multi-agent search for sanitizer-detectable patch failures"
+requires-python = ">=3.11"
+dependencies = ["nlip-sdk==0.1.3", "pydantic>=2.10,<3"]
+
+[project.scripts]
+patch-validator = "patch_validator.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
